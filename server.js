@@ -44,5 +44,20 @@ app.get("/lessons", (req,res) => {
         .catch(err => res.status(500).json ({ error: err.message}))
 })
 
+app.post("/orders", (req, res) => {
+    db.collection("order").insertOne(req.body)       
+        .then(result => res.json({ message: "Order was succesfully saved", id: result.insertedId }))
+        .catch(err => res.status(500).json({ error: err.message }))
+})
+
+app.put("/lessons/:id", (req, res) => {
+    db.collection("lesson").updateOne(
+        { id: Number(req.params.id) },
+        { $set: req.body }
+    )
+    .then(result => res.json({ message: "Lesson Updated" , modified: result.modifiedCount }))
+    .catch(err => res.status(500).json({ error: err.message }))
+})
+
 const PORT = process.env.PORT || 3000
 app.listen(PORT, () => console.log("Server running on port " + PORT))
