@@ -74,5 +74,20 @@ app.get("/enrolment/:lessonid", (req, res) => {
         .catch(err => res.status(500).json({error: err.message}))
 })
 
+app.get("/search", (req, res) => {
+    const q = (req.query.q || "").toLowerCase()
+    db.collection("lesson").find({}).toArray()
+        .then(lessons => {
+            const results = lessons.filter(lesson =>
+                lesson.subject.toLowerCase().includes(q) ||
+                lesson.location.toLowerCase().includes(q) ||
+                String(lesson.price).includes(q) ||
+                String(lesson.space).includes(q)
+            )
+            res.json(results)
+        })
+        .catch(err => res.status(500).json({ error: err.message}))
+})
+
 const PORT = process.env.PORT || 3000
 app.listen(PORT, () => console.log("Server running on port " + PORT))
