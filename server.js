@@ -1,3 +1,6 @@
+const path = require("path")
+const fs = require("fs")
+
 require("dotenv").config()
 const express = require("express")
 const { MongoClient, ObjectId } = require("mongodb")
@@ -17,6 +20,24 @@ app.use((req, res, next) => {
     console.log(new Date().toISOString() + " " + req.method + " " + req.url)
     next()
 })
+
+app.use((req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*")
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type")
+    next()
+})
+
+app.use("/images", (req, res, next) => {
+    const filePath = path.join(__dirname, "images", req.url)
+    fs.access(filePath, fs.constants.F_OK, err => {
+        if (err) {
+            return res.status(404).json({ error: "Image not found" })
+        }
+        res.sendFile(filePath)
+    })
+})
+
 app.get("/lessons", (req,res) => {
     db.collection("lesson").find({}).toArray()
         .then(lessons => res.json(lessons))
