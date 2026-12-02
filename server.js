@@ -59,5 +59,20 @@ app.put("/lessons/:id", (req, res) => {
     .catch(err => res.status(500).json({ error: err.message }))
 })
 
+app.get("/enrolment/:lessonid", (req, res) => {
+    const id = Number(req.params.lessonid)
+    db.collection("order").find({lessonIDs: id}).toArray()
+        .then(orders => {
+            let count = 0
+            orders.forEach(order => {
+                order.lessonIDs.forEach(lessonId => {
+                    if (lessonId === id) count++
+                })
+            })
+            res.json({lessonId: id, enrolment: count})
+        })
+        .catch(err => res.status(500).json({error: err.message}))
+})
+
 const PORT = process.env.PORT || 3000
 app.listen(PORT, () => console.log("Server running on port " + PORT))
